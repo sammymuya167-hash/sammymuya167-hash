@@ -12,7 +12,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 final class Session {
- static final String API="https://routeforge-shadownet.sammymuya167.chatgpt.site";
+ static final String API="https://routeforge.co.ke";
  private static final String KEY="routeforge_device_token";
  private static final Object KEY_LOCK=new Object();
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("routeforge",Context.MODE_PRIVATE);}
@@ -52,6 +52,9 @@ final class Session {
   clear(c);store(c,"session",data);prefs(c).edit().putString("driver",data.getString("driverName")).putString("device_id",data.getString("deviceId")).putString("queue_device_id",data.getString("deviceId")).commit();
  }
  static JSONObject get(Context c){return read(c,"session");}
+ static synchronized void saveRegistration(Context c,JSONObject data)throws Exception{store(c,"registration",data);}
+ static JSONObject pendingRegistration(Context c){return read(c,"registration");}
+ static synchronized void clearRegistration(Context c){prefs(c).edit().remove("registration").commit();}
  static boolean loggedIn(Context c){JSONObject s=get(c);return s!=null&&s.optBoolean("loggedIn",false);}
  static String queueOwner(Context c){String id=prefs(c).getString("device_id",prefs(c).getString("queue_device_id",""));if(id.isEmpty())try{JSONObject row=EventQueue.get(c).command();if(row!=null)id=row.optString("deviceId");}catch(Exception ignored){error(c,"Could not read the saved rider reports. Review the queue with your office.");}return id;}
  static JSONObject pendingUnlink(Context c){return read(c,"pending_unlink");}
