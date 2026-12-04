@@ -393,12 +393,14 @@ public final class QueueInstrumentation extends Instrumentation {
             status(1,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,"");
             DriverAlerts.channels(getTargetContext());
             NotificationChannel offerChannel=getTargetContext().getSystemService(NotificationManager.class).getNotificationChannel(DriverAlerts.OFFERS);
-            check(offerChannel!=null&&offerChannel.getImportance()==NotificationManager.IMPORTANCE_HIGH
-                    &&offerChannel.shouldVibrate()&&offerChannel.getVibrationPattern()!=null
-                    &&offerChannel.getVibrationPattern().length>0
-                    &&offerChannel.getLockscreenVisibility()==Notification.VISIBILITY_PRIVATE
-                    &&!offerChannel.canBypassDnd(),
-                    "Offer channel must be high priority, vibration enabled, private on the lock screen and must not bypass Do Not Disturb");
+            check(offerChannel!=null,"Offer notification channel must be created");
+            check(offerChannel.getImportance()==NotificationManager.IMPORTANCE_HIGH,
+                    "Offer channel importance must be HIGH, actual="+offerChannel.getImportance());
+            check(offerChannel.shouldVibrate()&&offerChannel.getVibrationPattern()!=null&&offerChannel.getVibrationPattern().length>0,
+                    "Offer channel must vibrate: enabled="+offerChannel.shouldVibrate()+", pattern="+java.util.Arrays.toString(offerChannel.getVibrationPattern()));
+            check(offerChannel.getLockscreenVisibility()==Notification.VISIBILITY_PRIVATE,
+                    "Offer lock-screen visibility must be PRIVATE, actual="+offerChannel.getLockscreenVisibility());
+            check(!offerChannel.canBypassDnd(),"Offer channel must not bypass Do Not Disturb");
             status(0,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,".");
             Bundle result = new Bundle(); result.putString("stream", "\nOK (41 tests)\n");
             finish(Activity.RESULT_OK, result);
