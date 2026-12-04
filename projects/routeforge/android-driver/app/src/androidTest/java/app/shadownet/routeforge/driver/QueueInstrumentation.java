@@ -304,7 +304,7 @@ public final class QueueInstrumentation extends Instrumentation {
             int retainedQueue=queue.count();JSONObject priorUpdate=new JSONObject().put("applicationId","app.shadownet.routeforge.rider").put("certificateSha256","e0c3213d4cbb6cc15c5792d8f7ffecaa6758b963d6998b9afc9511c6c45dc72c").put("apkSha256","a".repeat(64)).put("versionedApkPath","/downloads/routeforge-rider-1.12.apk").put("versionCode",14).put("available",true);
             Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
             check(!UpdateApi.cached(getTargetContext()).optBoolean("available")&&UpdateApi.downloadUrl(getTargetContext()).equals(Session.API+"/login"),"A cached pre-install notification must not offer the already installed update, even offline");
-            priorUpdate.put("versionCode",15).put("versionedApkPath","/downloads/routeforge-rider-1.13.apk");Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
+            priorUpdate.put("versionCode",16).put("versionedApkPath","/downloads/routeforge-rider-1.14.apk");Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
             check(UpdateApi.cached(getTargetContext()).optBoolean("available")&&UpdateApi.downloadUrl(getTargetContext()).endsWith("/routeforge-rider-1.13.apk")&&queue.count()==retainedQueue,"A newer same-identity release remains available without touching saved GPS");
             Session.prefs(getTargetContext()).edit().remove("rider_update").commit();
             CountDownLatch versionUi=new CountDownLatch(1);AtomicReference<String> versionResult=new AtomicReference<>();
