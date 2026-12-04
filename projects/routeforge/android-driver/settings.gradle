@@ -1,5 +1,21 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+pluginManagement {
+ repositories {
+  google()
+  // Public mirror of Maven Central reduces repeated 429 responses in CI.
+  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+  mavenCentral()
+  gradlePluginPortal()
+ }
+}
+dependencyResolutionManagement {
+ repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+ repositories {
+  google()
+  // Keep Maven Central as fallback for artifacts not yet on the mirror.
+  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+  mavenCentral()
+ }
+}
 rootProject.name='RouteForgeDriver'
 include ':app'
 include ':brouter-engine'
