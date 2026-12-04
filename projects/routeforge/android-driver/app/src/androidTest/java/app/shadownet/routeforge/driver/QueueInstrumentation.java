@@ -309,7 +309,7 @@ public final class QueueInstrumentation extends Instrumentation {
             Session.prefs(getTargetContext()).edit().remove("rider_update").commit();
             CountDownLatch versionUi=new CountDownLatch(1);AtomicReference<String> versionResult=new AtomicReference<>();
             runOnMainSync(()->{WebView web=(WebView)((ViewGroup)ui[0].findViewById(android.R.id.content)).getChildAt(0);web.evaluateJavascript("(function(){applyState({paired:true,appVersionName:'1.14',commands:[],data:{}});go('account');var result=document.getElementById('accountcontent').textContent.indexOf('Rider 1.14')>=0;applyState({paired:false});return result;})()",value->{versionResult.set(value);versionUi.countDown();});});
-            check(versionUi.await(5,TimeUnit.SECONDS)&&"true".equals(versionResult.get()),"The actual account screen must show the installed Rider 1.13 version");
+            check(versionUi.await(5,TimeUnit.SECONDS)&&"true".equals(versionResult.get()),"The actual account screen must show the installed Rider 1.14 version");
             status(0,"installedUpdateClearsCachedBannerAndShowsCurrentVersion",33,".");
             status(1,"heartbeatReportsActualInstalledPackageVersion",34,"");
             int queueBeforeHeartbeat=queue.count();
