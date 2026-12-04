@@ -31,7 +31,7 @@ public final class TrackingService extends Service implements LocationListener {
  private final ConnectivityManager.NetworkCallback networkCallback=new ConnectivityManager.NetworkCallback(){@Override public void onAvailable(Network network){if(sync!=null&&!sync.isShutdown())sync.execute(()->Api.sync(getApplicationContext()));if(commands!=null&&!commands.isShutdown())commands.execute(()->DriverApi.flush(getApplicationContext()));if(offers!=null&&!offers.isShutdown())offers.execute(()->DriverApi.poll(getApplicationContext()));}};
  public IBinder onBind(Intent intent){return null;}
  @Override public int onStartCommand(Intent intent,int flags,int startId) {
-  if(intent!=null&&"PAUSE".equals(intent.getAction())){Session.prefs(this).edit().putBoolean("duty",false).apply();try{DriverApi.enqueue(this,new JSONObject().put("action","pause"));}catch(Exception ignored){}stopSelf();return START_NOT_STICKY;}
+  if(intent!=null&&"PAUSE".equals(intent.getAction())){DriverAlerts.stopOfferTone(this);Session.prefs(this).edit().putBoolean("duty",false).apply();try{DriverApi.enqueue(this,new JSONObject().put("action","pause"));}catch(Exception ignored){}stopSelf();return START_NOT_STICKY;}
   if(started)return START_STICKY;
   if(intent==null&&!Session.prefs(this).getBoolean("duty",false)){stopSelf();return START_NOT_STICKY;}
   if(!Session.loggedIn(this)||checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED||(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)){stopSelf();return START_NOT_STICKY;}
@@ -71,7 +71,7 @@ public final class TrackingService extends Service implements LocationListener {
   }catch(Exception e){Session.prefs(this).edit().putBoolean("duty",false).putString("gps_issue","Phone storage could not save this GPS fix. Recording stopped; previously saved points are safe. Free storage before restarting.").commit();stopSelf();}
  }
  @Override public void onDestroy(){
-  running=false;motion.stop();if(locations!=null)locations.removeUpdates(this);if(connectivity!=null)try{connectivity.unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}
+  DriverAlerts.stopOfferTone(this);running=false;motion.stop();if(locations!=null)locations.removeUpdates(this);if(connectivity!=null)try{connectivity.unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}
   for(ScheduledExecutorService executor:new ScheduledExecutorService[]{sync,offers,commands})if(executor!=null)executor.shutdownNow();
   boolean ended=!Session.prefs(this).getBoolean("duty",false)||!Session.loggedIn(this);
   if(ended){if(started)try{record("stop");if(Session.loggedIn(this)&&trip!=null)JourneyApi.requestBackup(this,"trip",trip);}catch(Exception ignored){}Session.prefs(this).edit().remove("trip").putBoolean("duty",false).apply();}
