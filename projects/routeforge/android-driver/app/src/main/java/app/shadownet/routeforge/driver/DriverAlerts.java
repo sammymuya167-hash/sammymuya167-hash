@@ -74,7 +74,7 @@ final class DriverAlerts {
    &&audio.getStreamVolume(AudioManager.STREAM_NOTIFICATION)>0;
   // Never compete with silent, vibrate, or Do Not Disturb modes.
   if(!notificationsAllowed||manager.getCurrentInterruptionFilter()!=NotificationManager.INTERRUPTION_FILTER_ALL)return false;
-  return !requireRiderAvailability||(TrackingService.running&&Session.prefs(c).getBoolean("duty",false)&&!DriverApi.hasActive(c));
+  return !requireRiderAvailability||(TrackingService.running&&Session.prefs(c).getBoolean("duty",false)&&DriverApi.gpsEnabled(c)&&!DriverApi.hasActive(c));
  }
  private static void stopOfferToneNow(){
   TONE_HANDLER.removeCallbacks(STOP_OFFER_TONE);
@@ -150,7 +150,7 @@ final class DriverAlerts {
    JSONArray offers=data.optJSONArray("offers"),current=new JSONArray();
    String seen=Session.prefs(c).getString("notified","");
    long longestRemaining=0;
-   boolean riderAvailable=TrackingService.running&&Session.prefs(c).getBoolean("duty",false)&&!DriverApi.hasActive(c);
+   boolean riderAvailable=TrackingService.running&&Session.prefs(c).getBoolean("duty",false)&&DriverApi.gpsEnabled(c)&&!DriverApi.hasActive(c);
    if(riderAvailable&&offers!=null)for(int i=0;i<offers.length();i++){
     JSONObject o=offers.getJSONObject(i);
     String id=o.getString("id");
