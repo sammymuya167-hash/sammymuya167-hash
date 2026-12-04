@@ -96,8 +96,9 @@ final class DriverAlerts {
    TONE_HANDLER.removeCallbacks(STOP_OFFER_TONE);
    TONE_HANDLER.postDelayed(STOP_OFFER_TONE,bounded+120);
    if(offerTone!=null||tonePreparing)return;
-   Uri ringtone=RingtoneManager.getActualDefaultRingtoneUri(c,RingtoneManager.TYPE_RINGTONE);
-   if(ringtone==null)ringtone=RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+   NotificationChannel offerChannel=c.getSystemService(NotificationManager.class).getNotificationChannel(OFFERS);
+   // Loop the exact sound the rider selected for this notification channel.
+   Uri ringtone=offerChannel==null?null:offerChannel.getSound();
    if(ringtone==null){
     Session.prefs(c).edit().putString("alerts_error","Android has no available ringtone for delivery offers. Check your phone's sound settings.").apply();
     return;
