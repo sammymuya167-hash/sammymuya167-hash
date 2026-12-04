@@ -134,6 +134,17 @@ final class DriverAlerts {
    .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open(c,id,tab)).setOnlyAlertOnce(true)
    .setAutoCancel(!offer).setOngoing(offer);
  }
+ static Notification offerNotificationForTest(Context c){
+  Notification preview=new Notification.Builder(c,OFFERS).setSmallIcon(R.drawable.ic_route)
+   .setCategory(Notification.CATEGORY_EVENT).setVisibility(Notification.VISIBILITY_PUBLIC)
+   .setContentTitle("New RouteForge delivery")
+   .setContentText("Open RouteForge to review the offer and live claim countdown.").build();
+  return base(c,OFFERS,"instrumentation-offer","offers")
+   .setContentTitle("Private delivery offer title")
+   .setContentText("Open to claim · 17 seconds left")
+   .setPublicVersion(preview).setWhen(System.currentTimeMillis()+17000)
+   .setUsesChronometer(true).setChronometerCountDown(true).setTimeoutAfter(17000).build();
+ }
  private static JSONArray ids(Context c){try{return new JSONArray(Session.prefs(c).getString("active_offer_alerts","[]"));}catch(Exception ignored){return new JSONArray();}}
  static void sync(Context c,JSONObject data){
   try{
@@ -164,12 +175,13 @@ final class DriverAlerts {
      .setCategory(Notification.CATEGORY_EVENT).setVisibility(Notification.VISIBILITY_PUBLIC)
      .setContentTitle("New RouteForge delivery")
      .setContentText("Open RouteForge to review the offer and live claim countdown.").build();
-    manager.notify("offer:"+id,id.hashCode(),base(c,OFFERS,id,"offers")
+    Notification offer=base(c,OFFERS,id,"offers")
      .setContentTitle("New delivery · "+o.optString("title"))
      .setContentText("Open to claim · "+Math.max(1,(remaining+999)/1000)+" seconds left")
      .setPublicVersion(publicVersion)
      .setWhen(System.currentTimeMillis()+remaining).setUsesChronometer(true).setChronometerCountDown(true)
-     .setTimeoutAfter(remaining).setProgress(30000,(int)Math.min(30000,Math.max(0,30000-remaining)),false).build());
+     .setTimeoutAfter(remaining).setProgress(30000,(int)Math.min(30000,Math.max(0,30000-remaining)),false).build();
+    manager.notify("offer:"+id,id.hashCode(),offer);
     seen+=","+id;
    }
    syncOfferTone(c,enabled(manager,OFFERS)?longestRemaining:0,true);
