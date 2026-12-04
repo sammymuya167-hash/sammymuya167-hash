@@ -1,6 +1,7 @@
 package app.shadownet.routeforge.driver;
 
 import android.app.Activity;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.os.ParcelFileDescriptor;
@@ -32,7 +33,7 @@ public final class QueueInstrumentation extends Instrumentation {
     private void status(int code, String name, int number, String message) {
         activeTest=name;activeNumber=number;
         Bundle b = new Bundle(); b.putString("class", getClass().getName());
-        b.putString("test", name); b.putInt("numtests", 40); b.putInt("current", number);
+        b.putString("test", name); b.putInt("numtests", 41); b.putInt("current", number);
         b.putString("stream", message); sendStatus(code, b);
     }
     private boolean notificationCount(NotificationManager manager,int expected) throws Exception {
@@ -389,11 +390,21 @@ public final class QueueInstrumentation extends Instrumentation {
             queue.clearCommands();cancelledReport.put("amount",0);queue.addCommand(cancelledDevice,cancelledReport);queue.commandError(cancelledOperation,"This order was prepaid");DriverApi.recoverConfirmedReport(getTargetContext(),cancellation);
             check(queue.commandCount()==1&&queue.command().getString("error").isEmpty(),"A verified prepaid cancellation may retry an obsolete zero-collection report without marking it paid locally");
             queue.clearCommands();Session.clear(getTargetContext());status(0,"cancelledReportsRetryOriginalReceiptsWithoutClaimingDeliveryOrRefund",40,".");
-            Bundle result = new Bundle(); result.putString("stream", "\nOK (40 tests)\n");
+            status(1,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,"");
+            DriverAlerts.channels(getTargetContext());
+            NotificationChannel offerChannel=getTargetContext().getSystemService(NotificationManager.class).getNotificationChannel(DriverAlerts.OFFERS);
+            check(offerChannel!=null&&offerChannel.getImportance()==NotificationManager.IMPORTANCE_HIGH
+                    &&offerChannel.shouldVibrate()&&offerChannel.getVibrationPattern()!=null
+                    &&offerChannel.getVibrationPattern().length>0
+                    &&offerChannel.getLockscreenVisibility()==Notification.VISIBILITY_PRIVATE
+                    &&!offerChannel.canBypassDnd(),
+                    "Offer channel must be high priority, vibration enabled, private on the lock screen and must not bypass Do Not Disturb");
+            status(0,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,".");
+            Bundle result = new Bundle(); result.putString("stream", "\\nOK (41 tests)\\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
             android.util.Log.e("RouteForgeTests",activeTest,error);
-            Bundle failure=new Bundle();failure.putString("class",getClass().getName());failure.putString("test",activeTest);failure.putInt("numtests",40);failure.putInt("current",activeNumber);failure.putString("stack",android.util.Log.getStackTraceString(error));failure.putString("stream",error.toString());sendStatus(-2,failure);
+            Bundle failure=new Bundle();failure.putString("class",getClass().getName());failure.putString("test",activeTest);failure.putInt("numtests",41);failure.putInt("current",activeNumber);failure.putString("stack",android.util.Log.getStackTraceString(error));failure.putString("stream",error.toString());sendStatus(-2,failure);
             Bundle result = new Bundle(); result.putString("stream", "Queue test failed: " + error);
             finish(Activity.RESULT_CANCELED, result);
         } finally { if(ui[0]!=null)runOnMainSync(ui[0]::finish);queue.clear();queue.clearCommands();Session.clear(getTargetContext());Session.prefs(getTargetContext()).edit().remove("pending_unlink").commit(); }
