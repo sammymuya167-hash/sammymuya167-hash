@@ -398,8 +398,14 @@ public final class QueueInstrumentation extends Instrumentation {
                     "Offer channel importance must be HIGH, actual="+offerChannel.getImportance());
             check(offerChannel.shouldVibrate()&&offerChannel.getVibrationPattern()!=null&&offerChannel.getVibrationPattern().length>0,
                     "Offer channel must vibrate: enabled="+offerChannel.shouldVibrate()+", pattern="+java.util.Arrays.toString(offerChannel.getVibrationPattern()));
-            check(offerChannel.getLockscreenVisibility()==Notification.VISIBILITY_PRIVATE,
-                    "Offer lock-screen visibility must be PRIVATE, actual="+offerChannel.getLockscreenVisibility());
+            Notification offerPreview=DriverAlerts.offerNotificationForTest(getTargetContext());
+            check(offerPreview.visibility==Notification.VISIBILITY_PRIVATE,
+                    "The real offer notification must be PRIVATE on the lock screen");
+            check(offerPreview.publicVersion!=null&&offerPreview.publicVersion.visibility==Notification.VISIBILITY_PUBLIC,
+                    "The lock-screen public preview must be generic and visible");
+            String publicTitle=offerPreview.publicVersion.extras.getString(Notification.EXTRA_TITLE,"");
+            check(publicTitle.equals("New RouteForge delivery")&&!publicTitle.contains("Private delivery"),
+                    "The public lock-screen preview must not reveal customer or order details");
             check(!offerChannel.canBypassDnd(),"Offer channel must not bypass Do Not Disturb");
             status(0,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,".");
             Bundle result = new Bundle(); result.putString("stream", "\nOK (41 tests)\n");
