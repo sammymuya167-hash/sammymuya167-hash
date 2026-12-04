@@ -1,6 +1,7 @@
 package app.shadownet.routeforge.driver;
 
 import android.app.Activity;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.os.ParcelFileDescriptor;
@@ -32,7 +33,7 @@ public final class QueueInstrumentation extends Instrumentation {
     private void status(int code, String name, int number, String message) {
         activeTest=name;activeNumber=number;
         Bundle b = new Bundle(); b.putString("class", getClass().getName());
-        b.putString("test", name); b.putInt("numtests", 40); b.putInt("current", number);
+        b.putString("test", name); b.putInt("numtests", 41); b.putInt("current", number);
         b.putString("stream", message); sendStatus(code, b);
     }
     private boolean notificationCount(NotificationManager manager,int expected) throws Exception {
@@ -299,23 +300,23 @@ public final class QueueInstrumentation extends Instrumentation {
             check(stationaryUi.await(5,TimeUnit.SECONDS),"Stationary map must respond");JSONObject stillResult=new JSONObject(stationaryResult.get());check(stillResult.getInt("lines")==0&&!stillResult.getBoolean("moving")&&stillResult.getBoolean("anchored")&&stillResult.getBoolean("unchanged")&&stillResult.getInt("drawn")==0&&stillResult.getInt("walking")==10,"Stationary drift is hidden and genuine offline movement retained: "+stillResult);
             status(0,"stationaryWebViewHasNoTrailAndOfflineWalkingStillHasOne",32,".");
             status(1,"installedUpdateClearsCachedBannerAndShowsCurrentVersion",33,"");
-            check(UpdateApi.installedVersion(getTargetContext())==15&&UpdateApi.installedName(getTargetContext()).equals("1.13"),"Rider identity must match this installed 1.13 APK");
-            int retainedQueue=queue.count();JSONObject priorUpdate=new JSONObject().put("applicationId","app.shadownet.routeforge.rider").put("certificateSha256","e0c3213d4cbb6cc15c5792d8f7ffecaa6758b963d6998b9afc9511c6c45dc72c").put("apkSha256","a".repeat(64)).put("versionedApkPath","/downloads/routeforge-rider-1.10.apk").put("versionCode",12).put("available",true);
+            check(UpdateApi.installedVersion(getTargetContext())==16&&UpdateApi.installedName(getTargetContext()).equals("1.14"),"Rider identity must match this installed 1.14 APK");
+            int retainedQueue=queue.count();JSONObject priorUpdate=new JSONObject().put("applicationId","app.shadownet.routeforge.rider").put("certificateSha256","e0c3213d4cbb6cc15c5792d8f7ffecaa6758b963d6998b9afc9511c6c45dc72c").put("apkSha256","a".repeat(64)).put("versionedApkPath","/downloads/routeforge-rider-1.13.apk").put("versionCode",15).put("available",true);
             Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
             check(!UpdateApi.cached(getTargetContext()).optBoolean("available")&&UpdateApi.downloadUrl(getTargetContext()).equals(Session.API+"/login"),"A cached pre-install notification must not offer the already installed update, even offline");
-            priorUpdate.put("versionCode",16).put("versionedApkPath","/downloads/routeforge-rider-1.14.apk");Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
-            check(UpdateApi.cached(getTargetContext()).optBoolean("available")&&UpdateApi.downloadUrl(getTargetContext()).endsWith("/routeforge-rider-1.14.apk")&&queue.count()==retainedQueue,"A newer same-identity release remains available without touching saved GPS");
+            priorUpdate.put("versionCode",17).put("versionedApkPath","/downloads/routeforge-rider-1.15.apk");Session.prefs(getTargetContext()).edit().putString("rider_update",priorUpdate.toString()).commit();
+            JSONObject futureCached=UpdateApi.cached(getTargetContext());String futureUrl=UpdateApi.downloadUrl(getTargetContext());int futureQueue=queue.count();check(futureCached.optBoolean("available")&&futureUrl.endsWith("/routeforge-rider-1.15.apk")&&futureQueue==retainedQueue,"A newer same-identity release remains available without touching saved GPS: cached="+futureCached+" url="+futureUrl+" queue="+futureQueue+" retained="+retainedQueue);
             Session.prefs(getTargetContext()).edit().remove("rider_update").commit();
             CountDownLatch versionUi=new CountDownLatch(1);AtomicReference<String> versionResult=new AtomicReference<>();
-            runOnMainSync(()->{WebView web=(WebView)((ViewGroup)ui[0].findViewById(android.R.id.content)).getChildAt(0);web.evaluateJavascript("(function(){applyState({paired:true,appVersionName:'1.13',commands:[],data:{}});go('account');var result=document.getElementById('accountcontent').textContent.indexOf('Rider 1.13')>=0;applyState({paired:false});return result;})()",value->{versionResult.set(value);versionUi.countDown();});});
-            check(versionUi.await(5,TimeUnit.SECONDS)&&"true".equals(versionResult.get()),"The actual account screen must show the installed Rider 1.13 version");
+            runOnMainSync(()->{WebView web=(WebView)((ViewGroup)ui[0].findViewById(android.R.id.content)).getChildAt(0);web.evaluateJavascript("(function(){applyState({paired:true,appVersionName:'1.14',commands:[],data:{}});go('account');var result=document.getElementById('accountcontent').textContent.indexOf('Rider 1.14')>=0;applyState({paired:false});return result;})()",value->{versionResult.set(value);versionUi.countDown();});});
+            check(versionUi.await(5,TimeUnit.SECONDS)&&"true".equals(versionResult.get()),"The actual account screen must show the installed Rider 1.14 version");
             status(0,"installedUpdateClearsCachedBannerAndShowsCurrentVersion",33,".");
             status(1,"heartbeatReportsActualInstalledPackageVersion",34,"");
             int queueBeforeHeartbeat=queue.count();
             android.content.pm.PackageInfo installedInfo=getTargetContext().getPackageManager().getPackageInfo(getTargetContext().getPackageName(),0);
             long expectedHeartbeatVersion=android.os.Build.VERSION.SDK_INT>=28?installedInfo.getLongVersionCode():installedInfo.versionCode;
             JSONObject heartbeatVersionPayload=DriverApi.stateInput(getTargetContext());
-            check(heartbeatVersionPayload.getLong("appVersion")==expectedHeartbeatVersion&&heartbeatVersionPayload.getLong("appVersion")==15,"The actual heartbeat payload must report this installed APK instead of stale Rider 1.6 code 8");
+            check(heartbeatVersionPayload.getLong("appVersion")==expectedHeartbeatVersion&&heartbeatVersionPayload.getLong("appVersion")==16,"The actual heartbeat payload must report this installed APK instead of stale Rider 1.6 code 8");
             check(heartbeatVersionPayload.getBoolean("gpsEnabled")==DriverApi.gpsEnabled(getTargetContext())&&heartbeatVersionPayload.getBoolean("onDuty")== (TrackingService.running&&Session.prefs(getTargetContext()).getBoolean("duty",false))&&queue.count()==queueBeforeHeartbeat,"Reading package identity must preserve duty, GPS permissions and queued journeys");
             status(0,"heartbeatReportsActualInstalledPackageVersion",34,".");
             status(1,"motionEvidenceDistinguishesStillWalkingAndMissingSensor",35,"");
@@ -389,11 +390,29 @@ public final class QueueInstrumentation extends Instrumentation {
             queue.clearCommands();cancelledReport.put("amount",0);queue.addCommand(cancelledDevice,cancelledReport);queue.commandError(cancelledOperation,"This order was prepaid");DriverApi.recoverConfirmedReport(getTargetContext(),cancellation);
             check(queue.commandCount()==1&&queue.command().getString("error").isEmpty(),"A verified prepaid cancellation may retry an obsolete zero-collection report without marking it paid locally");
             queue.clearCommands();Session.clear(getTargetContext());status(0,"cancelledReportsRetryOriginalReceiptsWithoutClaimingDeliveryOrRefund",40,".");
-            Bundle result = new Bundle(); result.putString("stream", "\nOK (40 tests)\n");
+            status(1,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,"");
+            DriverAlerts.channels(getTargetContext());
+            NotificationChannel offerChannel=getTargetContext().getSystemService(NotificationManager.class).getNotificationChannel(DriverAlerts.OFFERS);
+            check(offerChannel!=null,"Offer notification channel must be created");
+            check(offerChannel.getImportance()==NotificationManager.IMPORTANCE_HIGH,
+                    "Offer channel importance must be HIGH, actual="+offerChannel.getImportance());
+            check(offerChannel.shouldVibrate()&&offerChannel.getVibrationPattern()!=null&&offerChannel.getVibrationPattern().length>0,
+                    "Offer channel must vibrate: enabled="+offerChannel.shouldVibrate()+", pattern="+java.util.Arrays.toString(offerChannel.getVibrationPattern()));
+            Notification offerPreview=DriverAlerts.offerNotificationForTest(getTargetContext());
+            check(offerPreview.visibility==Notification.VISIBILITY_PRIVATE,
+                    "The real offer notification must be PRIVATE on the lock screen");
+            check(offerPreview.publicVersion!=null&&offerPreview.publicVersion.visibility==Notification.VISIBILITY_PUBLIC,
+                    "The lock-screen public preview must be generic and visible");
+            String publicTitle=offerPreview.publicVersion.extras.getString(Notification.EXTRA_TITLE,"");
+            check(publicTitle.equals("New RouteForge delivery")&&!publicTitle.contains("Private delivery"),
+                    "The public lock-screen preview must not reveal customer or order details");
+            check(!offerChannel.canBypassDnd(),"Offer channel must not bypass Do Not Disturb");
+            status(0,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,".");
+            Bundle result = new Bundle(); result.putString("stream", "\nOK (41 tests)\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
             android.util.Log.e("RouteForgeTests",activeTest,error);
-            Bundle failure=new Bundle();failure.putString("class",getClass().getName());failure.putString("test",activeTest);failure.putInt("numtests",40);failure.putInt("current",activeNumber);failure.putString("stack",android.util.Log.getStackTraceString(error));failure.putString("stream",error.toString());sendStatus(-2,failure);
+            Bundle failure=new Bundle();failure.putString("class",getClass().getName());failure.putString("test",activeTest);failure.putInt("numtests",41);failure.putInt("current",activeNumber);failure.putString("stack",android.util.Log.getStackTraceString(error));failure.putString("stream",error.toString());sendStatus(-2,failure);
             Bundle result = new Bundle(); result.putString("stream", "Queue test failed: " + error);
             finish(Activity.RESULT_CANCELED, result);
         } finally { if(ui[0]!=null)runOnMainSync(ui[0]::finish);queue.clear();queue.clearCommands();Session.clear(getTargetContext());Session.prefs(getTargetContext()).edit().remove("pending_unlink").commit(); }
