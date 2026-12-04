@@ -400,7 +400,7 @@ public final class QueueInstrumentation extends Instrumentation {
                     &&!offerChannel.canBypassDnd(),
                     "Offer channel must be high priority, vibration enabled, private on the lock screen and must not bypass Do Not Disturb");
             status(0,"newOfferChannelSupportsCountdownAndVibrationWithoutDndBypass",41,".");
-            Bundle result = new Bundle(); result.putString("stream", "\\nOK (41 tests)\\n");
+            Bundle result = new Bundle(); result.putString("stream", "\nOK (41 tests)\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {
             android.util.Log.e("RouteForgeTests",activeTest,error);
