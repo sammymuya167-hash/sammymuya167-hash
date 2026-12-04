@@ -72,8 +72,9 @@ final class DriverAlerts {
    &&channel.getImportance()>=NotificationManager.IMPORTANCE_DEFAULT
    &&audio.getRingerMode()==AudioManager.RINGER_MODE_NORMAL
    &&audio.getStreamVolume(AudioManager.STREAM_NOTIFICATION)>0;
-  // Never compete with silent, vibrate, or Do Not Disturb modes.
-  if(!notificationsAllowed||manager.getCurrentInterruptionFilter()!=NotificationManager.INTERRUPTION_FILTER_ALL)return false;
+  // AudioAttributes.USAGE_NOTIFICATION plus the channel sound lets Android apply
+  // the rider's ringer, notification-channel and Do Not Disturb policy.
+  if(!notificationsAllowed)return false;
   return !requireRiderAvailability||(TrackingService.running&&Session.prefs(c).getBoolean("duty",false)&&DriverApi.gpsEnabled(c)&&!DriverApi.hasActive(c));
  }
  private static void stopOfferToneNow(){
